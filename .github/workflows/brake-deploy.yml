@@ -1,0 +1,41 @@
+
+name: Brake Deploy
+
+run-name: Deploy ${{ github.event.client_payload.environment }} ${{ github.event.client_payload.version }}
+
+on:
+  repository_dispatch:
+    types: [deploy-request]
+
+concurrency:
+  group: deploy-${{ github.event.client_payload.environment }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      ENVIRONMENT: ${{ github.event.client_payload.environment }}
+      VERSION: ${{ github.event.client_payload.version }}
+
+    steps:
+      - name: Check environment
+        run: |
+          case "$ENVIRONMENT" in
+            staging|production)
+              echo "Environment is valid: $ENVIRONMENT"
+              ;;
+            *)
+              echo "Unknown environment: $ENVIRONMENT"
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy
+        run: bash scripts/deploy.sh "$ENVIRONMENT" "$VERSION"
