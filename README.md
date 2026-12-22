@@ -11,3 +11,4 @@ bash scripts/deploy.sh <environment> <version>    # deploy one version to one en
 The operations chat bot requests deploys with a `repository_dispatch` event of type `deploy-request`;
 `scripts/request-deploy.sh` sends the same request by hand.
 Concurrency test - first push
+Concurrency test - second push
