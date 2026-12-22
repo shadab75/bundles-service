@@ -1,0 +1,27 @@
+name: Brake CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Added after the runners were full for a whole afternoon.
+concurrency:
+  group: ci
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit and integration tests
+        run: bash scripts/test.sh
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: End-to-end tests
+        run: bash scripts/e2e.sh
